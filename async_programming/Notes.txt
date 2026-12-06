@@ -1,0 +1,177 @@
+
+Async Programming :
+Asynchronous programming allows our code to be more efficient by doing multiple things at once without any unnecessary waiting. Asyncio is your choice for running multiple tasks concurrently such as network requests or reading files, without using much CPU power. 
+- For tasks that wait Alot
+- Running tasks concurrently without using much CPU Power.
+- Good for responsive of lot of waiting tasks.
+
+Threads :
+- For wait and share data, for share data
+- Concurrent task with io bound and less CPU tasks
+
+Processes :
+- CPU Heavy tasks
+- Runs independently
+- Maximize CPU usage by running in parallel across multiple cores
+- For intensive computation
+
+ASYNCIO :
+- For Managing many waiting tasks
+PROCESSES:
+- For Maximizing Performance on CPU Intensive tasks
+THREADS:
+- For Parallel tasks that share data with minimal CPU use.
+
+
+ASYNCIO:
+    - Event Loop :
+        - Core that manages and distributes tasks.
+        - Tasks will wait for their turn to enter into event loop
+        - Once task enters into event it starts execution
+        - If task is waiting means it is paused to get response from external source it steps a side and another task will start execution to ensure the event loop is always efficiently utilised.
+        - Once awaited operation is completed, the task will resume and program flows.
+    - Coroutine :
+        - We write Coroutine function that return coroutine object
+        - Coroutine Function :
+            async def main():
+                print("Start of main coroutine")
+        - asyncio.run() -> Start our event loop, by running our coroutine
+        
+        - We eill pass coroutine object to asyncio.run(<coroutine object>), This will wait to finish and start event loop for us and handle async programming
+        - Coroutine object should be awaited inorder to start execution of that function
+
+        - await keyword -> to execute the coroutine
+        - We can use await keyword inside a async function or inside an coroutine
+
+    - Tasks :
+        - To run coroutine as soon as possible
+        - Tasks are for running coroutine concurrently
+        - asyncio.create_task(coroutine_object)
+        - As soon as a coroutine is doing another operation we can pause that and execute another coroutine
+        - If a coroutine is waiting for response from external source and not executing, we can start running anotehr task.
+
+    - Gather function :
+        - Quick Way to concurrently run multiple Coroutines and collects results in List.
+        - Not good in error handling
+        - If one of the coroutine fails it will not cancel other coroutines
+
+    - asyncio.TaskGroup() :
+        - Best way to create multiple tasks and organize them together
+        - Provides Built-in Error handling
+        - If one Task fails it will automatically cancels other tasks.
+        - Creates a async Content Manager.
+
+    - Futures :
+        - Promise of a future result
+        - We are waiting a value to be available not a entire function to be finished
+
+
+import asyncio
+
+async def fetch_data(future, value):
+    await asyncio.sleep(2)  # Simulate a delay
+    future.set_result(value)  # Set the result of the future
+    print(f"Set result of the future to: {value}")
+
+
+async def main():
+    # Create a Future object
+    loop = asyncio.get_running_loop()
+    future = loop.create_future()
+
+    # Schedule setting the future's result
+    asyncio.create_task(fetch_data(future, "Future Result is ready!"))
+
+    # Wait for the future's result
+    result = await future
+    print(f"Received the future's result: {result}")
+
+asyncio.run(main())
+
+
+Output :
+
+Set result of the future to: Future Result is ready!
+Received the future's result: Future Result is ready!
+
+
+
+- Synchronization :
+    - To Synchronize multiple Coroutines
+    - No 2 coroutine working with same resource on same time
+        Ex : No 2 coroutines updating same value in DB at same time
+import asyncio
+
+# Shared data structure to store results
+shared_resource = 0
+
+lock = asyncio.Lock()  # Lock to ensure thread-safe access to shared_data
+
+async def modify_shared_resource():
+    global shared_resource
+    async with lock:
+        print(f"Resource before modification: {shared_resource}")
+        shared_resource += 1 # Modify the shared resource
+        await asyncio.sleep(1)  # Simulate an IO operation
+        print(f"Resource after modification: {shared_resource}")
+        # Critical section ends here, lock is released automatically
+
+
+async def main():
+    await asyncio.gather(*(modify_shared_resource() for _ in range(5)))  # Run multiple coroutines concurrently
+
+
+asyncio.run(main())
+
+
+
+Semaphore:
+    -  Alows Multiple Coroutine to have access to the same object at the same time.
+
+import asyncio
+
+async def access_resource(semaphore, resource_id):
+    async with semaphore:
+        print(f"Accessing resource {resource_id}...")
+        await asyncio.sleep(2)  # Simulate some work with the resource
+        print(f"Releasing resource {resource_id}.")
+
+
+async def main():
+    semaphore = asyncio.Semaphore(2)  # Limit to 2 concurrent accesses
+    await asyncio.gather(
+        *(access_resource(semaphore, i) for i in range(5))  # Access 5 resources concurrently
+    )
+
+
+asyncio.run(main())
+
+
+    - Event :
+        - This is boolean flag to block certain block of code until we get the condition to be true
+
+import asyncio
+
+async def waiter(event):
+    print("Waiting for the event to be set...")
+    await event.wait()  # Wait until the event is set
+    print("Event has been set! Proceeding with the task.")
+
+
+async def setter(event):
+    print("Setting the event after a delay...")
+    await asyncio.sleep(3)  # Simulate some work before setting the event
+    event.set()  # Set the event to notify waiting coroutines
+    print("Event has been set.")
+
+
+async def main():
+    event = asyncio.Event()
+
+    await asyncio.gather(
+        waiter(event),  # Coroutine that waits for the event
+        setter(event)   # Coroutine that sets the event after a delay
+    )
+
+
+asyncio.run(main())

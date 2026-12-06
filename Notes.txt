@@ -36,4 +36,3 @@ Bisect - Binary Search :
         Maintain sorted List
         Find insertion position
         Range Queries
-
