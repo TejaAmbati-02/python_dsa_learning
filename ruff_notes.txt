@@ -1,0 +1,21 @@
+uv tool install ruff@latest
+
+
+uvx ruff check .
+uvx ruff format .
+
+uv init my_project          # or start in an existing repo
+uv add --dev ruff
+uv run ruff check . --fix
+uv run ruff format .
+
+
+
+ruff check	:   Flake8, isort, pyupgrade (and parts of Pylint). Finds bugs, unused imports, and rule violations; --fix applies safe autofixes
+
+
+ruff format	: Black	Rewrites layout (quotes, spacing, line breaks) without changing runtime behavior
+
+Run 
+ruff check --fix 
+before ruff format so removed imports or rewritten statements don't leave awkward spacing behind.
