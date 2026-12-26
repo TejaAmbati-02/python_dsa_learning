@@ -19,3 +19,5 @@ ruff format	: Black	Rewrites layout (quotes, spacing, line breaks) without chang
 Run 
 ruff check --fix 
 before ruff format so removed imports or rewritten statements don't leave awkward spacing behind.
+
+https://medium.com/@Nexumo_/pythons-fast-lane-ruff-uv-and-the-new-toolchain-5d87d50bfb79
